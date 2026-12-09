@@ -1,0 +1,2433 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>M 3D G | Catálogo Interactivo de Impresión 3D</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter y Montserrat -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Montserrat', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            cyan: '#00d4ff',
+                            blue: '#2563eb',
+                            dark: '#060b16',
+                            card: '#0d1526',
+                            border: '#1e293b'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #060b16;
+            color: #f1f5f9;
+            overflow-x: hidden;
+        }
+        /* Barra de desplazamiento limpia para categorías horizontales */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .glass-header {
+            background: rgba(6, 11, 22, 0.88);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+        .card-glow {
+            transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+        }
+        .card-glow:hover {
+            transform: translateY(-4px);
+            border-color: rgba(0, 212, 255, 0.45);
+            box-shadow: 0 12px 28px -8px rgba(0, 212, 255, 0.16);
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-up {
+            animation: fadeUp 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-brand-cyan selection:text-slate-950">
+
+    <!-- =====================================================================
+         TOAST DE NOTIFICACIONES FLOTANTES (Sin alert() ni confirm())
+         ===================================================================== -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- =====================================================================
+         ENCABEZADO PRINCIPAL STICKY
+         ===================================================================== -->
+    <header class="sticky top-0 z-40 glass-header border-b border-slate-800/90">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
+                
+                <!-- Fila superior: Logo + Acciones Móvil -->
+                <div class="flex items-center justify-between gap-3">
+                    <!-- Identidad M 3D G -->
+                    <a href="#top" onclick="resetAllFilters(event)" class="flex items-center gap-3 group">
+                        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-brand-cyan via-brand-blue to-indigo-700 p-[1.5px] shadow-lg shadow-brand-cyan/20">
+                            <div class="w-full h-full bg-slate-950 rounded-[10.5px] flex items-center justify-center">
+                                <svg class="w-6 h-6 text-brand-cyan group-hover:scale-110 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                                    <path d="M2 17l10 5 10-5"/>
+                                    <path d="M2 12l10 5 10-5"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div>
+                            <h1 class="font-display font-black text-xl sm:text-2xl tracking-tight text-white leading-none">
+                                M <span class="text-brand-cyan">3D</span> G
+                            </h1>
+                            <p class="text-[11px] sm:text-xs font-medium text-slate-400 tracking-wide mt-0.5">
+                                Catálogo de Impresión 3D
+                            </p>
+                        </div>
+                    </a>
+
+                    <!-- Botones Rápidos en Móvil/Tablet -->
+                    <div class="flex lg:hidden items-center gap-2">
+                        <button type="button" onclick="shareCatalogLink()" class="p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-brand-cyan transition" title="Compartir enlace del catálogo">
+                            <i data-lucide="share-2" class="w-4 h-4"></i>
+                        </button>
+                        <button type="button" onclick="onAdminButtonClick()" id="mobile-admin-btn" class="flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200 transition">
+                            <i data-lucide="lock" id="mobile-admin-icon" class="w-4 h-4 text-brand-cyan"></i>
+                            <span id="mobile-admin-text">Acceso Admin</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Buscador Instantáneo -->
+                <div class="flex-1 max-w-xl w-full">
+                    <div class="relative">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        <input 
+                            type="text" 
+                            id="search-input" 
+                            placeholder="Buscar llaveros, dragones, soportes, figuras..." 
+                            class="w-full bg-slate-900/95 border border-slate-700/90 focus:border-brand-cyan rounded-xl pl-10 pr-10 py-2.5 text-sm text-white placeholder-slate-400 outline-none transition"
+                        >
+                        <button type="button" id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Botones Escritorio: Compartir + Acceso Admin / Panel Admin -->
+                <div class="hidden lg:flex items-center gap-2.5">
+                    <button type="button" onclick="shareCatalogLink()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-brand-cyan/50 text-xs font-semibold text-slate-200 transition">
+                        <i data-lucide="share-2" class="w-4 h-4 text-brand-cyan"></i>
+                        <span>Compartir</span>
+                    </button>
+
+                    <button type="button" onclick="onAdminButtonClick()" id="desktop-admin-btn" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-brand-cyan/50 text-xs font-semibold text-slate-200 transition shadow-sm">
+                        <i data-lucide="lock" id="desktop-admin-icon" class="w-4 h-4 text-brand-cyan"></i>
+                        <span id="desktop-admin-text">Acceso Admin</span>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         BANNER HERO COMPACTO & BARRA DE NAVEGACIÓN MULTINIVEL
+         ===================================================================== -->
+    <section id="top" class="bg-gradient-to-b from-slate-900/75 to-brand-dark border-b border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-5 space-y-5">
+            
+            <!-- Título de Bienvenida y Contador -->
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-cyan/10 border border-brand-cyan/30 text-brand-cyan text-xs font-semibold mb-2">
+                        <span class="w-2 h-2 rounded-full bg-brand-cyan animate-pulse"></span>
+                        <span>Impresión 3D de Alta Precisión • Envíos y Entregas</span>
+                    </div>
+                    <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-white tracking-tight">
+                        Explora Nuestras Piezas en <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-cyan to-blue-400">3D</span>
+                    </h2>
+                </div>
+                <div class="flex items-center gap-3 text-xs text-slate-400">
+                    <span class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800">
+                        Mostrando <strong id="visible-count" class="text-white">0</strong> de <strong id="total-count" class="text-brand-cyan">0</strong> piezas
+                    </span>
+                </div>
+            </div>
+
+            <!-- NIVEL 1: CATEGORÍAS PRINCIPALES -->
+            <div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center justify-between">
+                    <span>Categorías Principales</span>
+                    <button type="button" id="reset-filters-btn" onclick="resetAllFilters()" class="hidden text-brand-cyan hover:underline font-semibold">
+                        Ver todo el catálogo
+                    </button>
+                </div>
+                <div id="categories-bar" class="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-1">
+                    <!-- Inyectado dinámicamente -->
+                </div>
+            </div>
+
+            <!-- NIVEL 2: SUBCATEGORÍAS DINÁMICAS (Aparece al elegir una categoría) -->
+            <div id="subcategories-section" class="hidden pt-3 border-t border-slate-800/80 animate-fade-up">
+                <div class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-brand-cyan mb-2">
+                    <i data-lucide="corner-down-right" class="w-3.5 h-3.5"></i>
+                    <span>Subcategorías de <span id="selected-category-title" class="text-white"></span></span>
+                </div>
+                <div id="subcategories-bar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                    <!-- Inyectado dinámicamente -->
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         CUADRÍCULA PRINCIPAL DE PRODUCTOS
+         ===================================================================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Barra de ordenamiento -->
+        <div class="flex items-center justify-between gap-4 mb-6">
+            <p id="filter-status-text" class="text-xs sm:text-sm text-slate-400">
+                Mostrando todas las categorías
+            </p>
+            <select id="sort-select" onchange="onSortChange(this.value)" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 focus:border-brand-cyan outline-none">
+                <option value="default">Orden: Destacados</option>
+                <option value="price-asc">Precio: Menor a Mayor</option>
+                <option value="price-desc">Precio: Mayor a Menor</option>
+                <option value="name-asc">Nombre: A - Z</option>
+            </select>
+        </div>
+
+        <!-- Grid Responsivo de Tarjetas -->
+        <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <!-- Tarjetas generadas dinámicamente -->
+        </div>
+
+        <!-- Estado Vacío cuando no hay resultados -->
+        <div id="empty-state" class="hidden py-16 px-4 text-center bg-slate-900/50 border border-slate-800 rounded-2xl">
+            <div class="w-14 h-14 rounded-2xl bg-slate-800 text-brand-cyan flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="search-x" class="w-7 h-7"></i>
+            </div>
+            <h3 class="text-lg font-bold text-white mb-1">No encontramos piezas con ese filtro</h3>
+            <p class="text-sm text-slate-400 mb-5">Intenta buscar otro término o explora todas las categorías disponibles.</p>
+            <button type="button" onclick="resetAllFilters()" class="px-5 py-2.5 rounded-xl bg-brand-cyan hover:bg-sky-300 text-slate-950 font-bold text-xs transition">
+                Mostrar Todo el Catálogo
+            </button>
+        </div>
+    </main>
+
+    <!-- =====================================================================
+         MODAL DE DETALLES DEL PRODUCTO (CLIENTE)
+         ===================================================================== -->
+    <div id="product-detail-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeProductDetailModal()">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl relative animate-fade-up" onclick="event.stopPropagation()">
+            <button type="button" onclick="closeProductDetailModal()" class="absolute top-3.5 right-3.5 z-10 w-9 h-9 rounded-xl bg-slate-950/90 hover:bg-red-600 text-slate-300 hover:text-white border border-slate-700 flex items-center justify-center transition">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <div id="product-detail-content" class="grid grid-cols-1 md:grid-cols-2">
+                <!-- Contenido inyectado dinámicamente -->
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL DE INICIO DE SESIÓN EXCLUSIVO (PROPIETARIO)
+         ===================================================================== -->
+    <div id="login-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4" onclick="closeLoginModal()">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl relative animate-fade-up" onclick="event.stopPropagation()">
+            <button type="button" onclick="closeLoginModal()" class="absolute top-4 right-4 w-8 h-8 rounded-xl bg-slate-800 hover:bg-red-600 text-slate-300 hover:text-white flex items-center justify-center transition">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-11 h-11 rounded-xl bg-brand-cyan/15 border border-brand-cyan/40 flex items-center justify-center text-brand-cyan">
+                    <i data-lucide="shield-check" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h2 id="login-modal-title" class="text-lg font-bold text-white">Acceso de Propietario</h2>
+                    <p class="text-xs text-slate-400">Solo el dueño autorizado puede editar M 3D G</p>
+                </div>
+            </div>
+
+            <div id="owner-info-box" class="mb-4 p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300 leading-relaxed">
+                Verificando estado de propiedad...
+            </div>
+
+            <!-- MODO 1: REGISTRO INICIAL DE PROPIETARIO ÚNICO -->
+            <form id="owner-register-form" onsubmit="handleOwnerRegisterSubmit(event)" class="hidden space-y-3">
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Correo electrónico del Propietario *</label>
+                    <input type="email" id="reg-owner-email" required placeholder="tu-correo@ejemplo.com" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-brand-cyan outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Contraseña o PIN (mínimo 6 caracteres) *</label>
+                    <input type="password" id="reg-owner-pass" required minlength="6" placeholder="Crea tu contraseña segura" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-brand-cyan outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Confirmar Contraseña o PIN *</label>
+                    <input type="password" id="reg-owner-pass-confirm" required minlength="6" placeholder="Repite tu contraseña" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-brand-cyan outline-none">
+                </div>
+                <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-brand-cyan hover:bg-sky-300 text-slate-950 font-bold text-sm transition shadow-lg shadow-brand-cyan/20">
+                    Registrar Propietario Único y Entrar
+                </button>
+            </form>
+
+            <!-- MODO 2: INICIO DE SESIÓN DE PROPIETARIO REGISTRADO -->
+            <form id="owner-login-form" onsubmit="handleOwnerLoginSubmit(event)" class="hidden space-y-3">
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Correo electrónico registrado</label>
+                    <input type="email" id="login-owner-email" required placeholder="tu-correo@ejemplo.com" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-brand-cyan outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Contraseña o PIN</label>
+                    <input type="password" id="login-owner-pass" required minlength="6" placeholder="Ingresa tu contraseña" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-brand-cyan outline-none">
+                </div>
+                <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-brand-cyan hover:bg-sky-300 text-slate-950 font-bold text-sm transition shadow-lg shadow-brand-cyan/20">
+                    Entrar al Panel de Administración
+                </button>
+                <div class="pt-1 text-center">
+                    <button type="button" onclick="toggleRecoveryView(true)" class="text-xs text-slate-400 hover:text-brand-cyan underline transition">
+                        ¿Olvidaste tu contraseña? Recuperar / Cambiar
+                    </button>
+                </div>
+            </form>
+
+            <!-- MODO 3: RECUPERAR / CAMBIAR CONTRASEÑA -->
+            <form id="owner-recovery-form" onsubmit="handleOwnerRecoverySubmit(event)" class="hidden space-y-3">
+                <p class="text-xs text-slate-400 leading-relaxed">
+                    Verifica tu <strong class="text-white">correo exacto de propietario</strong> y el <strong class="text-white">número de WhatsApp</strong> configurado en la tienda para restablecer tu clave.
+                </p>
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Correo exacto del propietario *</label>
+                    <input type="email" id="rec-owner-email" required placeholder="correo-registrado@ejemplo.com" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:border-brand-cyan outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Número de WhatsApp configurado (ej. 525500000000) *</label>
+                    <input type="text" id="rec-owner-wa" required placeholder="525500000000" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:border-brand-cyan outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Nueva Contraseña o PIN (mínimo 6 caracteres) *</label>
+                    <input type="password" id="rec-owner-newpass" required minlength="6" placeholder="Nueva contraseña" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:border-brand-cyan outline-none">
+                </div>
+                <div class="flex gap-2 pt-1">
+                    <button type="button" onclick="toggleRecoveryView(false)" class="py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs transition">
+                        Volver
+                    </button>
+                    <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition">
+                        Restablecer y Entrar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         CONTENEDOR DEL PANEL ADMINISTRADOR (INYECTADO SOLO TRAS VALIDAR SESIÓN)
+         ===================================================================== -->
+    <div id="admin-panel-mount"></div>
+
+    <!-- =====================================================================
+         PIE DE PÁGINA
+         ===================================================================== -->
+    <footer class="bg-slate-950 border-t border-slate-800/90 py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+            <div class="flex items-center gap-2">
+                <span class="font-display font-bold text-white">M <span class="text-brand-cyan">3D</span> G</span>
+                <span>• Catálogo Interactivo de Impresión 3D</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <span>Precios en MXN • Pedidos personalizados</span>
+                <button type="button" onclick="onAdminButtonClick()" class="text-slate-500 hover:text-brand-cyan transition flex items-center gap-1">
+                    <i data-lucide="lock" class="w-3 h-3"></i>
+                    <span>Administración</span>
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- =====================================================================
+         LÓGICA DE APLICACIÓN (MODULAR, SEGURA Y CON RESPALDO INMEDIATO)
+         ===================================================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { 
+            getAuth, 
+            signInAnonymously, 
+            signInWithCustomToken, 
+            onAuthStateChanged 
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { 
+            getFirestore, 
+            doc, 
+            getDoc, 
+            setDoc, 
+            updateDoc, 
+            deleteDoc, 
+            onSnapshot, 
+            collection 
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // -----------------------------------------------------------------
+        // 1. DATOS BASE INICIALES (Categorías + 12 Piezas de Ejemplo MXN)
+        // -----------------------------------------------------------------
+        const INITIAL_CATEGORIES = [
+            {
+                id: 'llaveros',
+                name: '1. Llaveros',
+                emoji: '🔑',
+                order: 1,
+                subcategories: [
+                    { id: 'personajes', name: 'Personajes' },
+                    { id: 'dinosaurios', name: 'Dinosaurios' },
+                    { id: 'dragones', name: 'Dragones' },
+                    { id: 'videojuegos', name: 'Videojuegos' }
+                ]
+            },
+            {
+                id: 'figuras',
+                name: '2. Figuras de Colección',
+                emoji: '🏆',
+                order: 2,
+                subcategories: [
+                    { id: 'personajes', name: 'Personajes' },
+                    { id: 'dinosaurios', name: 'Dinosaurios' },
+                    { id: 'dragones', name: 'Dragones' },
+                    { id: 'videojuegos', name: 'Videojuegos' }
+                ]
+            },
+            {
+                id: 'adornos',
+                name: '3. Adornos de Escritorio',
+                emoji: '✨',
+                order: 3,
+                subcategories: [
+                    { id: 'organizadores', name: 'Organizadores' },
+                    { id: 'decoracion', name: 'Decoración' },
+                    { id: 'lamparas', name: 'Lámparas' }
+                ]
+            },
+            {
+                id: 'oficina',
+                name: '4. Accesorios de Oficina',
+                emoji: '💼',
+                order: 4,
+                subcategories: [
+                    { id: 'soportes-celular', name: 'Soportes de Celular' },
+                    { id: 'portaplumas', name: 'Portaplumas' },
+                    { id: 'gestion-cables', name: 'Gestión de Cables' }
+                ]
+            }
+        ];
+
+        const INITIAL_PRODUCTS = [
+            {
+                id: 'prod-1',
+                name: 'Llavero Dragón Articulado Cristal',
+                category: 'llaveros',
+                subcategory: 'dragones',
+                price: 95,
+                material: 'PLA Silk Bicolor',
+                specs: '11 cm largo • Argolla reforzada',
+                description: 'Dragón flexible impreso en una sola pieza con acabado metálico bicolor de alto brillo.',
+                image: '',
+                svgType: 'dragon',
+                createdAt: 1001
+            },
+            {
+                id: 'prod-2',
+                name: 'Llavero T-Rex Flexi Mini',
+                category: 'llaveros',
+                subcategory: 'dinosaurios',
+                price: 85,
+                material: 'PLA+ Mate Alta Resistencia',
+                specs: '8 cm largo • Articulado',
+                description: 'Dinosaurio T-Rex con cuerpo y cola articulados. Resistente a caídas y uso diario en llaves o mochila.',
+                image: '',
+                svgType: 'dino',
+                createdAt: 1002
+            },
+            {
+                id: 'prod-3',
+                name: 'Llavero Control Retro Gamer',
+                category: 'llaveros',
+                subcategory: 'videojuegos',
+                price: 90,
+                material: 'PLA+ Multicolor',
+                specs: '5.5 cm ancho • Relieve táctil',
+                description: 'Miniatura de control clásico con botones en relieve real. Ideal para amantes de los videojuegos.',
+                image: '',
+                svgType: 'gamepad',
+                createdAt: 1003
+            },
+            {
+                id: 'prod-4',
+                name: 'Llavero Casco Guerrero Galáctico',
+                category: 'llaveros',
+                subcategory: 'personajes',
+                price: 110,
+                material: 'PLA Silk Plata / Negro',
+                specs: '5 cm alto • Capa 0.12mm',
+                description: 'Acabado metálico de alta resolución con visor brillante en contraste.',
+                image: '',
+                svgType: 'character',
+                createdAt: 1004
+            },
+            {
+                id: 'prod-5',
+                name: 'Dragón Imperial Articulado (35 cm)',
+                category: 'figuras',
+                subcategory: 'dragones',
+                price: 350,
+                material: 'PLA Silk Azul Cobalto / Plata',
+                specs: '35 cm largo • 28 articulaciones',
+                description: 'Figura de colección articulada de gran tamaño. Cada segmento se mueve libremente para exhibición.',
+                image: '',
+                svgType: 'dragon',
+                createdAt: 1005
+            },
+            {
+                id: 'prod-6',
+                name: 'Esqueleto Velociraptor de Exhibición',
+                category: 'figuras',
+                subcategory: 'dinosaurios',
+                price: 290,
+                material: 'PLA+ Marfil Hueso',
+                specs: '24 cm largo • Incluye base',
+                description: 'Réplica paleontológica estilizada con base de exhibición y detalles anatómicos nítidos.',
+                image: '',
+                svgType: 'dino',
+                createdAt: 1006
+            },
+            {
+                id: 'prod-7',
+                name: 'Busto Héroe Armadura Mark',
+                category: 'figuras',
+                subcategory: 'personajes',
+                price: 380,
+                material: 'PLA Silk Rojo y Dorado',
+                specs: '18 cm alto • Acabado satinado',
+                description: 'Busto coleccionable con líneas de armadura definidas y brillo metálico espectacular.',
+                image: '',
+                svgType: 'character',
+                createdAt: 1007
+            },
+            {
+                id: 'prod-8',
+                name: 'Cristal Guardián & Cofre RPG',
+                category: 'figuras',
+                subcategory: 'videojuegos',
+                price: 245,
+                material: 'PETG Translúcido + PLA+',
+                specs: '14 cm alto • Paso de luz LED',
+                description: 'Set coleccionable inspirado en RPG clásicos. El cristal permite iluminarlo con base LED.',
+                image: '',
+                svgType: 'gamepad',
+                createdAt: 1008
+            },
+            {
+                id: 'prod-9',
+                name: 'Lámpara Ambiental Cubo Portal',
+                category: 'adornos',
+                subcategory: 'lamparas',
+                price: 320,
+                material: 'PLA+ Blanco y Azul Neón',
+                specs: '15x15 cm • Incluye luz LED USB',
+                description: 'Lámpara decorativa geométrica ideal para setups gamer o mesas de noche.',
+                image: '',
+                svgType: 'lamp',
+                createdAt: 1009
+            },
+            {
+                id: 'prod-10',
+                name: 'Maceta Geométrica Low-Poly',
+                category: 'adornos',
+                subcategory: 'decoracion',
+                price: 165,
+                material: 'PLA Mármol Blanco',
+                specs: '11 cm diámetro • Con plato drenaje',
+                description: 'Maceta moderna facetada con drenaje oculto. Perfecta para suculentas de escritorio.',
+                image: '',
+                svgType: 'decor',
+                createdAt: 1010
+            },
+            {
+                id: 'prod-11',
+                name: 'Soporte Ergonómico de Celular / Tablet',
+                category: 'oficina',
+                subcategory: 'soportes-celular',
+                price: 150,
+                material: 'PLA+ Alta Densidad',
+                specs: 'Ángulo 60° • Ranura para cable',
+                description: 'Soporte robusto antideslizante con paso inferior para cargar tu teléfono mientras lo usas.',
+                image: '',
+                svgType: 'stand',
+                createdAt: 1011
+            },
+            {
+                id: 'prod-12',
+                name: 'Organizador Hexagonal Portaplumas',
+                category: 'oficina',
+                subcategory: 'portaplumas',
+                price: 175,
+                material: 'PLA+ Negro Carbón',
+                specs: '3 niveles • Capacidad 20 plumas',
+                description: 'Estructura tipo panal modular para mantener bolígrafos, tijeras y memorias USB ordenados.',
+                image: '',
+                svgType: 'office',
+                createdAt: 1012
+            }
+        ];
+
+        // -----------------------------------------------------------------
+        // 2. ESTADO GLOBAL Y RESPALDO LOCAL INMEDIATO
+        // -----------------------------------------------------------------
+        const LOCAL_CACHE_KEY = 'm3dg_catalog_cache_v3';
+        const LOCAL_OWNER_KEY = 'm3dg_owner_meta_backup_v1';
+
+        // Instantánea incrustada al exportar index.html (para GitHub Pages / Netlify)
+        const EMBEDDED_CATALOG_SNAPSHOT = /* __M3DG_SNAPSHOT_START__ */null/* __M3DG_SNAPSHOT_END__ */;
+
+        let categories = [...INITIAL_CATEGORIES];
+        let products = [...INITIAL_PRODUCTS];
+        let whatsappNumber = '525500000000';
+        let localCacheVersion = 0;
+
+        let selectedCategory = 'all';
+        let selectedSubcategory = 'all';
+        let searchTerm = '';
+        let currentSort = 'default';
+
+        // Estado Firebase & Propietario Único (SHA-256)
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'm3dg-catalog-prod';
+        const CUSTOM_FIREBASE_CONFIG = /* __M3DG_FIREBASE_START__ */{
+            apiKey: "AIzaSyDfoHwVKGnghY1KnHd0PgI6AtP3LZ-QMBY",
+            authDomain: "m3dg-catalogo.firebaseapp.com",
+            projectId: "m3dg-catalogo",
+            storageBucket: "m3dg-catalogo.firebasestorage.app",
+            messagingSenderId: "498720570214",
+            appId: "1:498720570214:web:c42e520d77a52f27fa66a7",
+            measurementId: "G-P7B5EJCSN9"
+        }/* __M3DG_FIREBASE_END__ */;
+        const firebaseConfig = CUSTOM_FIREBASE_CONFIG || (typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null);
+
+        let app = null;
+        let auth = null;
+        let db = null;
+        let firebaseUser = null;
+        let ownerRecord = null; // { email, passwordHash, whatsappNumber, createdAt }
+        let isOwnerVerified = false;
+        let pendingImageBase64 = '';
+
+        // -----------------------------------------------------------------
+        // 3. ARRANQUE INMEDIATO DE INTERFAZ Y CONEXIÓN SILENCIOSA A FIREBASE
+        // -----------------------------------------------------------------
+        window.addEventListener('DOMContentLoaded', async () => {
+            // Cargar caché local primero
+            loadLocalCache();
+            loadLocalOwnerBackup();
+
+            // Si el archivo HTML trae una instantánea incrustada más reciente, sobrescribe la caché vieja
+            if (EMBEDDED_CATALOG_SNAPSHOT && typeof EMBEDDED_CATALOG_SNAPSHOT === 'object') {
+                const snapVer = Number(EMBEDDED_CATALOG_SNAPSHOT.snapshotVersion || 0);
+                if (!localCacheVersion || snapVer >= localCacheVersion) {
+                    if (Array.isArray(EMBEDDED_CATALOG_SNAPSHOT.categories) && EMBEDDED_CATALOG_SNAPSHOT.categories.length > 0) {
+                        categories = EMBEDDED_CATALOG_SNAPSHOT.categories;
+                    }
+                    if (Array.isArray(EMBEDDED_CATALOG_SNAPSHOT.products)) {
+                        products = EMBEDDED_CATALOG_SNAPSHOT.products;
+                    }
+                    if (EMBEDDED_CATALOG_SNAPSHOT.whatsappNumber) {
+                        whatsappNumber = EMBEDDED_CATALOG_SNAPSHOT.whatsappNumber;
+                    }
+                    if (EMBEDDED_CATALOG_SNAPSHOT.ownerRecord && EMBEDDED_CATALOG_SNAPSHOT.ownerRecord.email) {
+                        ownerRecord = EMBEDDED_CATALOG_SNAPSHOT.ownerRecord;
+                        saveLocalOwnerBackup(ownerRecord);
+                    }
+                    localCacheVersion = snapVer || Date.now();
+                    saveLocalCache();
+                }
+            }
+
+            renderAll();
+
+            // Configurar buscador
+            const searchInput = document.getElementById('search-input');
+            searchInput.addEventListener('input', (e) => {
+                searchTerm = e.target.value.trim().toLowerCase();
+                document.getElementById('clear-search-btn').classList.toggle('hidden', !searchTerm);
+                renderProducts();
+            });
+
+            // Conectar Firebase silenciosamente con signInAnonymously
+            if (firebaseConfig) {
+                await setupFirebase();
+            }
+        });
+
+        function loadLocalCache() {
+            try {
+                const raw = localStorage.getItem(LOCAL_CACHE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed.version) localCacheVersion = Number(parsed.version);
+                    if (Array.isArray(parsed.categories) && parsed.categories.length > 0) {
+                        categories = parsed.categories;
+                    }
+                    if (Array.isArray(parsed.products) && parsed.products.length > 0) {
+                        products = parsed.products;
+                    }
+                    if (parsed.whatsappNumber) {
+                        whatsappNumber = parsed.whatsappNumber;
+                    }
+                }
+            } catch (e) {
+                // Ignorar error de lectura local
+            }
+        }
+
+        function saveLocalCache() {
+            try {
+                localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify({
+                    version: localCacheVersion || Date.now(),
+                    categories,
+                    products,
+                    whatsappNumber
+                }));
+            } catch (e) {
+                // Ignorar si excede cuota
+            }
+        }
+
+        function loadLocalOwnerBackup() {
+            try {
+                const raw = localStorage.getItem(LOCAL_OWNER_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && parsed.email && parsed.passwordHash) {
+                        ownerRecord = parsed;
+                        if (parsed.whatsappNumber) whatsappNumber = parsed.whatsappNumber;
+                    }
+                }
+            } catch (e) {}
+        }
+
+        function saveLocalOwnerBackup(record) {
+            try {
+                localStorage.setItem(LOCAL_OWNER_KEY, JSON.stringify(record));
+            } catch (e) {}
+        }
+
+        async function setupFirebase() {
+            try {
+                app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                // Autenticación anónima silenciosa en segundo plano para permisos de Firestore
+                if (!auth.currentUser) {
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+                }
+
+                onAuthStateChanged(auth, (user) => {
+                    firebaseUser = user;
+                    if (user) {
+                        listenToFirestore();
+                    }
+                });
+            } catch (error) {
+                console.error('Error conectando con la nube:', error);
+            }
+        }
+
+        function getPublicCol(name) {
+            return collection(db, 'artifacts', appId, 'public', 'data', name);
+        }
+
+        function getPublicDocRef(colName, docId) {
+            return doc(db, 'artifacts', appId, 'public', 'data', colName, docId);
+        }
+
+        function listenToFirestore() {
+            if (!db || !firebaseUser) return;
+
+            // 1. Escuchar categorías en tiempo real
+            onSnapshot(getPublicCol('categories'), async (snap) => {
+                if (snap.empty) {
+                    for (const c of INITIAL_CATEGORIES) {
+                        await setDoc(getPublicDocRef('categories', c.id), c);
+                    }
+                } else {
+                    const list = [];
+                    snap.forEach(d => list.push(d.data()));
+                    list.sort((a, b) => (a.order || 99) - (b.order || 99));
+                    categories = list;
+                    saveLocalCache();
+                    renderAll();
+                    if (isOwnerVerified) refreshAdminModalData();
+                }
+            }, (err) => console.error('Error sincronizando categorías:', err));
+
+            // 2. Escuchar productos en tiempo real
+            onSnapshot(getPublicCol('products'), async (snap) => {
+                if (snap.empty) {
+                    const seededDoc = await getDoc(getPublicDocRef('config', 'seeded'));
+                    if (!seededDoc.exists()) {
+                        await setDoc(getPublicDocRef('config', 'seeded'), { done: true });
+                        for (const p of INITIAL_PRODUCTS) {
+                            await setDoc(getPublicDocRef('products', p.id), p);
+                        }
+                    } else {
+                        products = [];
+                        saveLocalCache();
+                        renderAll();
+                        if (isOwnerVerified) refreshAdminModalData();
+                    }
+                } else {
+                    const list = [];
+                    snap.forEach(d => list.push(d.data()));
+                    list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                    products = list;
+                    saveLocalCache();
+                    renderAll();
+                    if (isOwnerVerified) refreshAdminModalData();
+                }
+            }, (err) => console.error('Error sincronizando productos:', err));
+
+            // 3. Escuchar documento protegido de Propietario Único (m3dg_meta/owner)
+            onSnapshot(getPublicDocRef('m3dg_meta', 'owner'), (docSnap) => {
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    if (data && data.email && data.passwordHash) {
+                        ownerRecord = data;
+                        saveLocalOwnerBackup(data);
+                        if (data.whatsappNumber) {
+                            whatsappNumber = data.whatsappNumber;
+                            saveLocalCache();
+                        }
+                    }
+                }
+            }, (err) => console.error('Error leyendo metadatos de propietario:', err));
+        }
+
+        // -----------------------------------------------------------------
+        // 4. SEGURIDAD DE PROPIETARIO ÚNICO CON HASH SHA-256 (SIN POPUPS)
+        // -----------------------------------------------------------------
+        async function computeSHA256(plainText) {
+            const encoder = new TextEncoder();
+            const data = encoder.encode(plainText);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        function maskEmailAddress(email) {
+            if (!email || !email.includes('@')) return email || '';
+            const [localPart, domainPart] = email.split('@');
+            const visiblePrefix = localPart.slice(0, Math.min(2, localPart.length));
+            return `${visiblePrefix}***@${domainPart}`;
+        }
+
+        function updateNavbarAdminButtons() {
+            const dBtn = document.getElementById('desktop-admin-btn');
+            const dIcon = document.getElementById('desktop-admin-icon');
+            const dText = document.getElementById('desktop-admin-text');
+
+            const mBtn = document.getElementById('mobile-admin-btn');
+            const mIcon = document.getElementById('mobile-admin-icon');
+            const mText = document.getElementById('mobile-admin-text');
+
+            if (isOwnerVerified) {
+                dIcon.setAttribute('data-lucide', 'sliders-horizontal');
+                dText.textContent = 'Panel Admin';
+                dBtn.classList.add('border-brand-cyan', 'bg-brand-cyan/15', 'text-brand-cyan');
+
+                mIcon.setAttribute('data-lucide', 'sliders-horizontal');
+                mText.textContent = 'Panel Admin';
+                mBtn.classList.add('border-brand-cyan', 'bg-brand-cyan/15', 'text-brand-cyan');
+            } else {
+                dIcon.setAttribute('data-lucide', 'lock');
+                dText.textContent = 'Acceso Admin';
+                dBtn.classList.remove('border-brand-cyan', 'bg-brand-cyan/15', 'text-brand-cyan');
+
+                mIcon.setAttribute('data-lucide', 'lock');
+                mText.textContent = 'Acceso Admin';
+                mBtn.classList.remove('border-brand-cyan', 'bg-brand-cyan/15', 'text-brand-cyan');
+            }
+            lucide.createIcons();
+        }
+
+        window.onAdminButtonClick = async function() {
+            if (isOwnerVerified && ownerRecord) {
+                mountAndOpenAdminPanel();
+            } else {
+                unmountAdminPanel();
+                await openLoginModal();
+            }
+        };
+
+        async function openLoginModal() {
+            const modal = document.getElementById('login-modal');
+            const titleEl = document.getElementById('login-modal-title');
+            const infoBox = document.getElementById('owner-info-box');
+            const regForm = document.getElementById('owner-register-form');
+            const loginForm = document.getElementById('owner-login-form');
+            const recForm = document.getElementById('owner-recovery-form');
+
+            regForm.classList.add('hidden');
+            loginForm.classList.add('hidden');
+            recForm.classList.add('hidden');
+
+            modal.classList.remove('hidden');
+
+            // Consultar estado más reciente en Firestore si hay conexión
+            if (db && firebaseUser) {
+                try {
+                    const snap = await getDoc(getPublicDocRef('m3dg_meta', 'owner'));
+                    if (snap.exists() && snap.data().email && snap.data().passwordHash) {
+                        ownerRecord = snap.data();
+                        saveLocalOwnerBackup(ownerRecord);
+                    }
+                } catch (e) {
+                    // Continuar con el respaldo local si no hay red
+                }
+            }
+
+            if (ownerRecord && ownerRecord.email && ownerRecord.passwordHash) {
+                // Ya existe un propietario registrado -> Mostrar formulario de inicio de sesión
+                titleEl.textContent = 'Acceso de Propietario';
+                const masked = maskEmailAddress(ownerRecord.email);
+                infoBox.innerHTML = `<span class="text-brand-cyan font-semibold">Catálogo protegido:</span> Inicia sesión con la cuenta del propietario registrado (<span class="text-white font-mono">${escapeHTML(masked)}</span>).`;
+                loginForm.classList.remove('hidden');
+            } else {
+                // Aún no existe propietario -> Mostrar formulario de registro inicial
+                titleEl.textContent = 'Registrar Propietario Único';
+                infoBox.innerHTML = `<span class="text-emerald-400 font-semibold">Configuración inicial:</span> Crea tu cuenta de <strong>Propietario Único</strong>. Nadie más podrá registrar otra cuenta ni editar el catálogo.`;
+                regForm.classList.remove('hidden');
+            }
+
+            lucide.createIcons();
+        }
+
+        window.closeLoginModal = function() {
+            document.getElementById('login-modal').classList.add('hidden');
+        };
+
+        window.toggleRecoveryView = function(showRecovery) {
+            const titleEl = document.getElementById('login-modal-title');
+            const loginForm = document.getElementById('owner-login-form');
+            const recForm = document.getElementById('owner-recovery-form');
+
+            if (showRecovery) {
+                titleEl.textContent = 'Recuperar / Cambiar Contraseña';
+                loginForm.classList.add('hidden');
+                recForm.classList.remove('hidden');
+            } else {
+                titleEl.textContent = 'Acceso de Propietario';
+                recForm.classList.add('hidden');
+                loginForm.classList.remove('hidden');
+            }
+        };
+
+        // Registro inicial de Propietario Único
+        window.handleOwnerRegisterSubmit = async function(e) {
+            e.preventDefault();
+            const email = document.getElementById('reg-owner-email').value.trim().toLowerCase();
+            const pass = document.getElementById('reg-owner-pass').value;
+            const confirmPass = document.getElementById('reg-owner-pass-confirm').value;
+
+            if (!email || !email.includes('@')) {
+                showToast('Ingresa un correo electrónico válido.', 'error');
+                return;
+            }
+            if (pass.length < 6) {
+                showToast('La contraseña o PIN debe tener al menos 6 caracteres.', 'error');
+                return;
+            }
+            if (pass !== confirmPass) {
+                showToast('Las contraseñas no coinciden. Verifica ambos campos.', 'error');
+                return;
+            }
+
+            try {
+                // Verificar por seguridad que nadie se haya registrado segundos antes
+                if (db && firebaseUser) {
+                    const checkSnap = await getDoc(getPublicDocRef('m3dg_meta', 'owner'));
+                    if (checkSnap.exists() && checkSnap.data().email && checkSnap.data().passwordHash) {
+                        ownerRecord = checkSnap.data();
+                        saveLocalOwnerBackup(ownerRecord);
+                        showToast('Ya existe un propietario registrado. Inicia sesión con tu clave.', 'info');
+                        await openLoginModal();
+                        return;
+                    }
+                }
+
+                const passwordHash = await computeSHA256(pass);
+                const newOwnerData = {
+                    email,
+                    passwordHash,
+                    whatsappNumber: whatsappNumber || '525500000000',
+                    createdAt: new Date().toISOString()
+                };
+
+                if (db && firebaseUser) {
+                    await setDoc(getPublicDocRef('m3dg_meta', 'owner'), newOwnerData);
+                }
+
+                ownerRecord = newOwnerData;
+                saveLocalOwnerBackup(newOwnerData);
+                isOwnerVerified = true;
+                updateNavbarAdminButtons();
+                closeLoginModal();
+                showToast('¡Propietario Único registrado con éxito!', 'success');
+                mountAndOpenAdminPanel();
+            } catch (err) {
+                console.error('Error registrando propietario:', err);
+                showToast('No se pudo guardar el registro en la nube. Revisa tu conexión e intenta de nuevo.', 'error');
+            }
+        };
+
+        // Inicio de sesión de Propietario Único existente
+        window.handleOwnerLoginSubmit = async function(e) {
+            e.preventDefault();
+            if (!ownerRecord) {
+                await openLoginModal();
+                return;
+            }
+
+            const emailInput = document.getElementById('login-owner-email').value.trim().toLowerCase();
+            const passInput = document.getElementById('login-owner-pass').value;
+
+            try {
+                const inputHash = await computeSHA256(passInput);
+                const savedEmail = (ownerRecord.email || '').trim().toLowerCase();
+
+                if (emailInput === savedEmail && inputHash === ownerRecord.passwordHash) {
+                    isOwnerVerified = true;
+                    updateNavbarAdminButtons();
+                    closeLoginModal();
+                    showToast('¡Bienvenido al Panel de Administración de M 3D G!', 'success');
+                    mountAndOpenAdminPanel();
+                } else {
+                    showToast('Correo o contraseña incorrectos. Acceso denegado.', 'error');
+                }
+            } catch (err) {
+                console.error('Error verificando credenciales:', err);
+                showToast('Ocurrió un error al verificar tu contraseña.', 'error');
+            }
+        };
+
+        // Recuperación y cambio de contraseña verificando correo exacto + WhatsApp
+        window.handleOwnerRecoverySubmit = async function(e) {
+            e.preventDefault();
+            if (!ownerRecord) return;
+
+            const emailInput = document.getElementById('rec-owner-email').value.trim().toLowerCase();
+            const waInput = document.getElementById('rec-owner-wa').value.replace(/\D/g, '');
+            const newPass = document.getElementById('rec-owner-newpass').value;
+
+            const savedEmail = (ownerRecord.email || '').trim().toLowerCase();
+            const savedWa = (ownerRecord.whatsappNumber || whatsappNumber || '').replace(/\D/g, '');
+
+            if (emailInput !== savedEmail || waInput !== savedWa) {
+                showToast('El correo o el número de WhatsApp no coinciden con los registrados.', 'error');
+                return;
+            }
+            if (newPass.length < 6) {
+                showToast('La nueva contraseña debe tener al menos 6 caracteres.', 'error');
+                return;
+            }
+
+            try {
+                const newHash = await computeSHA256(newPass);
+                const updatedRecord = {
+                    ...ownerRecord,
+                    passwordHash: newHash,
+                    updatedAt: new Date().toISOString()
+                };
+
+                if (db && firebaseUser) {
+                    await setDoc(getPublicDocRef('m3dg_meta', 'owner'), updatedRecord, { merge: true });
+                }
+
+                ownerRecord = updatedRecord;
+                saveLocalOwnerBackup(updatedRecord);
+                isOwnerVerified = true;
+                updateNavbarAdminButtons();
+                closeLoginModal();
+                showToast('Contraseña restablecida correctamente.', 'success');
+                mountAndOpenAdminPanel();
+            } catch (err) {
+                console.error('Error restableciendo contraseña:', err);
+                showToast('No se pudo actualizar la contraseña en la nube.', 'error');
+            }
+        };
+
+        window.logoutOwnerSession = function() {
+            isOwnerVerified = false;
+            unmountAdminPanel();
+            updateNavbarAdminButtons();
+            showToast('Sesión cerrada correctamente.', 'info');
+        };
+
+        // -----------------------------------------------------------------
+        // 5. RENDERIZADO DE CATEGORÍAS, SUBCATEGORÍAS Y TARJETAS
+        // -----------------------------------------------------------------
+        function renderAll() {
+            renderCategoriesBar();
+            renderSubcategoriesBar();
+            renderProducts();
+        }
+
+        function renderCategoriesBar() {
+            const bar = document.getElementById('categories-bar');
+            bar.innerHTML = '';
+
+            const allItems = [
+                { id: 'all', name: 'Todas', emoji: '💠' },
+                ...categories
+            ];
+
+            allItems.forEach(cat => {
+                const isActive = selectedCategory === cat.id;
+                const count = cat.id === 'all'
+                    ? products.length
+                    : products.filter(p => p.category === cat.id).length;
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => selectCategory(cat.id);
+                btn.className = `flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap border transition-all ${
+                    isActive
+                        ? 'bg-gradient-to-r from-brand-cyan to-blue-500 text-slate-950 border-brand-cyan shadow-lg shadow-brand-cyan/20'
+                        : 'bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-600 hover:text-white'
+                }`;
+
+                btn.innerHTML = `
+                    <span class="text-base leading-none">${escapeHTML(cat.emoji || '📦')}</span>
+                    <span>${escapeHTML(cat.name)}</span>
+                    <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold ${
+                        isActive ? 'bg-slate-950/20 text-slate-950' : 'bg-slate-800 text-slate-400'
+                    }">${count}</span>
+                `;
+                bar.appendChild(btn);
+            });
+        }
+
+        function renderSubcategoriesBar() {
+            const section = document.getElementById('subcategories-section');
+            const bar = document.getElementById('subcategories-bar');
+            const titleEl = document.getElementById('selected-category-title');
+            const resetBtn = document.getElementById('reset-filters-btn');
+
+            resetBtn.classList.toggle('hidden', selectedCategory === 'all' && !searchTerm);
+
+            const catObj = categories.find(c => c.id === selectedCategory);
+            if (!catObj || !Array.isArray(catObj.subcategories) || catObj.subcategories.length === 0) {
+                section.classList.add('hidden');
+                return;
+            }
+
+            section.classList.remove('hidden');
+            titleEl.textContent = catObj.name;
+            bar.innerHTML = '';
+
+            const subItems = [{ id: 'all', name: 'Todas' }, ...catObj.subcategories];
+
+            subItems.forEach(sub => {
+                const isSubActive = selectedSubcategory === sub.id;
+                const count = sub.id === 'all'
+                    ? products.filter(p => p.category === selectedCategory).length
+                    : products.filter(p => p.category === selectedCategory && p.subcategory === sub.id).length;
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => selectSubcategory(sub.id);
+                btn.className = `flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap border transition-all ${
+                    isSubActive
+                        ? 'bg-brand-blue text-white border-blue-400 shadow-md shadow-brand-blue/30'
+                        : 'bg-slate-900/90 text-slate-300 border-slate-700/80 hover:border-brand-cyan/50 hover:text-white'
+                }`;
+
+                btn.innerHTML = `
+                    <span>${escapeHTML(sub.name)}</span>
+                    <span class="text-[10px] opacity-80">(${count})</span>
+                `;
+                bar.appendChild(btn);
+            });
+        }
+
+        window.selectCategory = function(catId) {
+            selectedCategory = catId;
+            selectedSubcategory = 'all';
+            renderAll();
+        };
+
+        window.selectSubcategory = function(subId) {
+            selectedSubcategory = subId;
+            renderSubcategoriesBar();
+            renderProducts();
+        };
+
+        window.resetAllFilters = function(e) {
+            if (e) e.preventDefault();
+            selectedCategory = 'all';
+            selectedSubcategory = 'all';
+            searchTerm = '';
+            document.getElementById('search-input').value = '';
+            document.getElementById('clear-search-btn').classList.add('hidden');
+            renderAll();
+        };
+
+        window.clearSearch = function() {
+            searchTerm = '';
+            document.getElementById('search-input').value = '';
+            document.getElementById('clear-search-btn').classList.add('hidden');
+            renderProducts();
+        };
+
+        window.onSortChange = function(val) {
+            currentSort = val;
+            renderProducts();
+        };
+
+        function getFilteredProducts() {
+            let list = [...products];
+
+            if (selectedCategory !== 'all') {
+                list = list.filter(p => p.category === selectedCategory);
+            }
+            if (selectedSubcategory !== 'all') {
+                list = list.filter(p => p.subcategory === selectedSubcategory);
+            }
+            if (searchTerm) {
+                list = list.filter(p => {
+                    const catName = getCategoryLabel(p.category).toLowerCase();
+                    const subName = getSubcategoryLabel(p.category, p.subcategory).toLowerCase();
+                    return (
+                        (p.name || '').toLowerCase().includes(searchTerm) ||
+                        (p.description || '').toLowerCase().includes(searchTerm) ||
+                        (p.material || '').toLowerCase().includes(searchTerm) ||
+                        catName.includes(searchTerm) ||
+                        subName.includes(searchTerm)
+                    );
+                });
+            }
+
+            if (currentSort === 'price-asc') list.sort((a, b) => Number(a.price) - Number(b.price));
+            if (currentSort === 'price-desc') list.sort((a, b) => Number(b.price) - Number(a.price));
+            if (currentSort === 'name-asc') list.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+
+            return list;
+        }
+
+        function renderProducts() {
+            const grid = document.getElementById('products-grid');
+            const emptyState = document.getElementById('empty-state');
+            const statusText = document.getElementById('filter-status-text');
+            const visibleCountEl = document.getElementById('visible-count');
+            const totalCountEl = document.getElementById('total-count');
+
+            const filtered = getFilteredProducts();
+
+            visibleCountEl.textContent = filtered.length;
+            totalCountEl.textContent = products.length;
+
+            if (selectedCategory === 'all') {
+                statusText.textContent = searchTerm
+                    ? `Resultados para "${searchTerm}" en todo el catálogo`
+                    : 'Mostrando todas las piezas disponibles';
+            } else {
+                const cLabel = getCategoryLabel(selectedCategory);
+                const sLabel = selectedSubcategory === 'all' ? 'Todas las subcategorías' : getSubcategoryLabel(selectedCategory, selectedSubcategory);
+                statusText.innerHTML = `Explorando <strong class="text-white">${escapeHTML(cLabel)}</strong> › <span class="text-brand-cyan font-semibold">${escapeHTML(sLabel)}</span>`;
+            }
+
+            grid.innerHTML = '';
+
+            if (filtered.length === 0) {
+                grid.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                lucide.createIcons();
+                return;
+            }
+
+            grid.classList.remove('hidden');
+            emptyState.classList.add('hidden');
+
+            filtered.forEach(prod => {
+                const catLabel = getCategoryLabel(prod.category);
+                const subLabel = getSubcategoryLabel(prod.category, prod.subcategory);
+                const visualHtml = getProductVisualHTML(prod, 'h-48');
+
+                const card = document.createElement('article');
+                card.className = 'bg-brand-card border border-slate-800 rounded-2xl overflow-hidden flex flex-col justify-between card-glow animate-fade-up';
+
+                card.innerHTML = `
+                    <div>
+                        <div class="relative bg-slate-950 border-b border-slate-800/80 overflow-hidden group cursor-pointer" onclick="openProductDetailModal('${prod.id}')">
+                            ${visualHtml}
+                            <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-950/85 backdrop-blur border border-slate-700/80 text-[10px] font-bold text-brand-cyan">
+                                    ${escapeHTML(subLabel)}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="p-4 space-y-2">
+                            <div class="text-[11px] font-medium text-slate-400">
+                                ${escapeHTML(catLabel)}
+                            </div>
+                            <h3 class="font-display font-bold text-base text-white leading-snug line-clamp-2 cursor-pointer hover:text-brand-cyan transition" onclick="openProductDetailModal('${prod.id}')">
+                                ${escapeHTML(prod.name)}
+                            </h3>
+                            <p class="text-xs text-slate-400 line-clamp-2 leading-relaxed">
+                                ${escapeHTML(prod.description || 'Pieza impresa en 3D con acabado de alta calidad.')}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="px-4 pb-4 pt-2 border-t border-slate-800/60 space-y-3">
+                        <div class="flex items-baseline justify-between">
+                            <div>
+                                <span class="text-[10px] uppercase tracking-wider text-slate-500 block">Precio</span>
+                                <span class="font-display font-extrabold text-xl text-white">$${Number(prod.price).toLocaleString('es-MX')} <span class="text-xs font-semibold text-brand-cyan">MXN</span></span>
+                            </div>
+                            <span class="text-[11px] text-slate-400 bg-slate-900 px-2 py-1 rounded-lg border border-slate-800">
+                                ${escapeHTML(prod.material || 'PLA+')}
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" onclick="openProductDetailModal('${prod.id}')" class="py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200 transition flex items-center justify-center gap-1.5">
+                                <i data-lucide="eye" class="w-3.5 h-3.5 text-brand-cyan"></i>
+                                <span>Ver Detalles</span>
+                            </button>
+                            <button type="button" onclick="orderOnWhatsApp('${prod.id}')" class="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-md shadow-emerald-950/50">
+                                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                                <span>Pedir</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            lucide.createIcons();
+        }
+
+        // -----------------------------------------------------------------
+        // 6. GRÁFICOS SVG VECTORIALES INTEGRADOS (Cero enlaces rotos)
+        // -----------------------------------------------------------------
+        function getProductVisualHTML(prod, heightClass = 'h-48') {
+            if (prod.image && prod.image.trim() !== '') {
+                return `<img src="${escapeHTML(prod.image)}" alt="${escapeHTML(prod.name)}" class="w-full ${heightClass} object-cover group-hover:scale-105 transition-transform duration-300" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                <div style="display:none" class="w-full ${heightClass} items-center justify-center bg-gradient-to-br from-slate-900 via-slate-950 to-blue-950/40 p-6">
+                    ${getVectorArtwork(prod.svgType || prod.subcategory)}
+                </div>`;
+            }
+
+            return `
+                <div class="w-full ${heightClass} flex items-center justify-center bg-gradient-to-br from-slate-900 via-slate-950 to-blue-950/40 p-6 group-hover:scale-105 transition-transform duration-300">
+                    ${getVectorArtwork(prod.svgType || prod.subcategory)}
+                </div>
+            `;
+        }
+
+        function getVectorArtwork(type) {
+            const key = (type || '').toLowerCase();
+            if (key.includes('dragon')) {
+                return `<svg class="w-24 h-24 text-brand-cyan drop-shadow-[0_0_12px_rgba(0,212,255,0.35)]" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M16 44c0-12 8-22 20-22 6 0 12 4 14 10-4-1-8 0-10 3 4 2 6 6 5 11-5-3-10-3-14 0-3 2-8 3-15-2z"/>
+                    <path d="M28 22l-4-10 9 5 5-9 3 10"/>
+                    <circle cx="38" cy="27" r="1.5" fill="currentColor"/>
+                    <path d="M12 48c6 4 16 4 24 0"/>
+                </svg>`;
+            }
+            if (key.includes('dino')) {
+                return `<svg class="w-24 h-24 text-emerald-400 drop-shadow-[0_0_12px_rgba(52,211,153,0.3)]" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M14 46h34l-4-12h-8V20h10v-8H32v14H20l-6 20z"/>
+                    <path d="M24 46v8M38 46v8M46 34l8-4"/>
+                    <circle cx="37" cy="15" r="1.5" fill="currentColor"/>
+                </svg>`;
+            }
+            if (key.includes('gamepad') || key.includes('videojuego')) {
+                return `<svg class="w-24 h-24 text-indigo-400 drop-shadow-[0_0_12px_rgba(129,140,248,0.35)]" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <rect x="10" y="20" width="44" height="24" rx="12"/>
+                    <path d="M20 28v8M16 32h8"/>
+                    <circle cx="42" cy="29" r="2" fill="currentColor"/>
+                    <circle cx="47" cy="34" r="2" fill="currentColor"/>
+                </svg>`;
+            }
+            if (key.includes('lamp') || key.includes('lampara')) {
+                return `<svg class="w-24 h-24 text-amber-300 drop-shadow-[0_0_14px_rgba(252,211,77,0.35)]" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <polygon points="32,10 50,24 44,44 20,44 14,24"/>
+                    <path d="M24 44v8h16v-8M32 10v34M14 24h36"/>
+                </svg>`;
+            }
+            if (key.includes('stand') || key.includes('soporte') || key.includes('office') || key.includes('portaplumas')) {
+                return `<svg class="w-24 h-24 text-sky-400 drop-shadow-[0_0_12px_rgba(56,189,248,0.3)]" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <rect x="20" y="10" width="24" height="36" rx="4"/>
+                    <path d="M14 52h36M26 46l-4 6M38 46l4 6"/>
+                    <circle cx="32" cy="41" r="1.5" fill="currentColor"/>
+                </svg>`;
+            }
+            return `<svg class="w-24 h-24 text-brand-cyan drop-shadow-[0_0_12px_rgba(0,212,255,0.3)]" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2">
+                <polygon points="32,8 52,20 52,44 32,56 12,44 12,20"/>
+                <polyline points="12,20 32,32 52,20"/>
+                <line x1="32" y1="32" x2="32" y2="56"/>
+            </svg>`;
+        }
+
+        // -----------------------------------------------------------------
+        // 7. MODAL DE DETALLES Y PEDIDO DIRECTO POR WHATSAPP
+        // -----------------------------------------------------------------
+        window.openProductDetailModal = function(productId) {
+            const prod = products.find(p => p.id === productId);
+            if (!prod) return;
+
+            const modal = document.getElementById('product-detail-modal');
+            const content = document.getElementById('product-detail-content');
+            const catLabel = getCategoryLabel(prod.category);
+            const subLabel = getSubcategoryLabel(prod.category, prod.subcategory);
+
+            content.innerHTML = `
+                <div class="bg-slate-950 flex items-center justify-center border-b md:border-b-0 md:border-r border-slate-800">
+                    ${getProductVisualHTML(prod, 'h-64 md:h-full')}
+                </div>
+                <div class="p-6 flex flex-col justify-between space-y-4">
+                    <div class="space-y-3">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2.5 py-1 rounded-lg bg-brand-cyan/15 text-brand-cyan text-[11px] font-bold">
+                                ${escapeHTML(catLabel)}
+                            </span>
+                            <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 text-[11px] font-semibold">
+                                ${escapeHTML(subLabel)}
+                            </span>
+                        </div>
+
+                        <h3 class="font-display font-extrabold text-xl text-white leading-tight">
+                            ${escapeHTML(prod.name)}
+                        </h3>
+
+                        <div class="font-display font-black text-2xl text-brand-cyan">
+                            $${Number(prod.price).toLocaleString('es-MX')} <span class="text-xs font-semibold text-slate-400">MXN</span>
+                        </div>
+
+                        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                            ${escapeHTML(prod.description || 'Modelo impreso en 3D con materiales resistentes y excelente acabado superficial.')}
+                        </p>
+
+                        <div class="grid grid-cols-2 gap-2 pt-1 text-xs">
+                            <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800">
+                                <span class="text-slate-500 block text-[10px] uppercase">Material</span>
+                                <strong class="text-slate-200">${escapeHTML(prod.material || 'PLA+')}</strong>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800">
+                                <span class="text-slate-500 block text-[10px] uppercase">Especificaciones</span>
+                                <strong class="text-slate-200">${escapeHTML(prod.specs || 'Bajo pedido')}</strong>
+                            </div>
+                        </div>
+
+                        <div class="pt-1">
+                            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Color deseado o nota personalizada:</label>
+                            <input type="text" id="detail-custom-color" placeholder="Ej. Negro mate, Azul metálico, Rojo..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white focus:border-brand-cyan outline-none">
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="orderOnWhatsApp('${prod.id}', document.getElementById('detail-custom-color').value)" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition flex items-center justify-center gap-2 shadow-lg shadow-emerald-950/60">
+                        <i data-lucide="message-circle" class="w-4 h-4"></i>
+                        <span>Pedir por WhatsApp</span>
+                    </button>
+                </div>
+            `;
+
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+        };
+
+        window.closeProductDetailModal = function() {
+            document.getElementById('product-detail-modal').classList.add('hidden');
+        };
+
+        window.orderOnWhatsApp = function(productId, customColor = '') {
+            const prod = products.find(p => p.id === productId);
+            if (!prod) return;
+
+            const catLabel = getCategoryLabel(prod.category);
+            const subLabel = getSubcategoryLabel(prod.category, prod.subcategory);
+            const cleanPhone = (whatsappNumber || '525500000000').replace(/\D/g, '');
+
+            let message = `¡Hola *M 3D G*! Me gustaría pedir esta pieza de su catálogo:\n\n`;
+            message += `• *Modelo:* ${prod.name}\n`;
+            message += `• *Categoría:* ${catLabel} (${subLabel})\n`;
+            message += `• *Precio:* $${prod.price} MXN\n`;
+            if (customColor && customColor.trim() !== '') {
+                message += `• *Color deseado:* ${customColor.trim()}\n`;
+            }
+            message += `\n¿Me confirman disponibilidad y tiempo de entrega?`;
+
+            const waUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
+            window.open(waUrl, '_blank', 'noopener,noreferrer');
+        };
+
+        window.shareCatalogLink = function() {
+            const url = window.location.href;
+            const isTempSandbox = url.includes('usercontent.goog') || url.startsWith('blob:') || url.startsWith('file:');
+
+            if (isTempSandbox) {
+                showSharePublishModal();
+            } else {
+                copyTextToClipboard(url, '¡Enlace público del catálogo copiado! Ya puedes enviarlo a tus clientes.');
+            }
+        };
+
+        window.downloadStandaloneCatalog = function() {
+            // Exportar el HTML completo incrustando productos, categorías, versión y bloqueo de propietario
+            const clonedDoc = document.documentElement.cloneNode(true);
+            const mountEl = clonedDoc.querySelector('#admin-panel-mount');
+            if (mountEl) mountEl.innerHTML = '';
+            const toastEl = clonedDoc.querySelector('#toast-container');
+            if (toastEl) toastEl.innerHTML = '';
+            const shareGuideEl = clonedDoc.querySelector('#share-guide-modal');
+            if (shareGuideEl) shareGuideEl.remove();
+
+            const embeddedPayload = JSON.stringify({
+                snapshotVersion: Date.now(),
+                categories,
+                products,
+                whatsappNumber,
+                ownerRecord: ownerRecord || null
+            });
+
+            // Reemplazar bloque marcador de EMBEDDED_CATALOG_SNAPSHOT con los últimos datos
+            const scripts = clonedDoc.querySelectorAll('script[type="module"]');
+            scripts.forEach(s => {
+                s.textContent = s.textContent.replace(
+                    /\/\* __M3DG_SNAPSHOT_START__ \*\/[\s\S]*?\/\* __M3DG_SNAPSHOT_END__ \*\//,
+                    `/* __M3DG_SNAPSHOT_START__ */${embeddedPayload}/* __M3DG_SNAPSHOT_END__ */`
+                );
+            });
+
+            const fullHtml = '<!DOCTYPE html>\n' + clonedDoc.outerHTML;
+            const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+            const downloadUrl = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = downloadUrl;
+            a.download = 'index.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(downloadUrl);
+
+            showToast('¡Archivo index.html descargado con todos tus productos y bloqueo de dueño!', 'success');
+        };
+
+        window.applyCloudConfigAndDownload = function() {
+            const rawInput = (document.getElementById('custom-firebase-json')?.value || '').trim();
+            if (!rawInput) {
+                showToast('Pega primero el bloque firebaseConfig de tu proyecto Firebase.', 'error');
+                return;
+            }
+
+            // Extraer objeto JSON aunque el usuario pegue todo el bloque "const firebaseConfig = { ... };"
+            const firstBrace = rawInput.indexOf('{');
+            const lastBrace = rawInput.lastIndexOf('}');
+            if (firstBrace === -1 || lastBrace === -1 || lastBrace <= firstBrace) {
+                showToast('Formato inválido. Asegúrate de incluir las llaves { ... } de firebaseConfig.', 'error');
+                return;
+            }
+
+            const objSnippet = rawInput.slice(firstBrace, lastBrace + 1);
+            let parsedConfig = null;
+            try {
+                // Convertir claves JS sin comillas (apiKey: "...") a JSON válido
+                const jsonNormalized = objSnippet
+                    .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+                    .replace(/'/g, '"')
+                    .replace(/,\s*}/g, '}');
+                parsedConfig = JSON.parse(jsonNormalized);
+            } catch (e) {
+                showToast('No se pudo leer el firebaseConfig. Verifica que esté completo.', 'error');
+                return;
+            }
+
+            if (!parsedConfig || !parsedConfig.apiKey || !parsedConfig.projectId) {
+                showToast('Faltan datos obligatorios (apiKey o projectId) en la configuración.', 'error');
+                return;
+            }
+
+            // Exportar index.html con el firebaseConfig incrustado + snapshot actual
+            const clonedDoc = document.documentElement.cloneNode(true);
+            const mountEl = clonedDoc.querySelector('#admin-panel-mount');
+            if (mountEl) mountEl.innerHTML = '';
+            const toastEl = clonedDoc.querySelector('#toast-container');
+            if (toastEl) toastEl.innerHTML = '';
+
+            const embeddedPayload = JSON.stringify({
+                snapshotVersion: Date.now(),
+                categories,
+                products,
+                whatsappNumber,
+                ownerRecord: ownerRecord || null
+            });
+
+            const scripts = clonedDoc.querySelectorAll('script[type="module"]');
+            scripts.forEach(s => {
+                let code = s.textContent;
+                code = code.replace(
+                    /\/\* __M3DG_SNAPSHOT_START__ \*\/[\s\S]*?\/\* __M3DG_SNAPSHOT_END__ \*\//,
+                    `/* __M3DG_SNAPSHOT_START__ */${embeddedPayload}/* __M3DG_SNAPSHOT_END__ */`
+                );
+                code = code.replace(
+                    /\/\* __M3DG_FIREBASE_START__ \*\/[\s\S]*?\/\* __M3DG_FIREBASE_END__ \*\//,
+                    `/* __M3DG_FIREBASE_START__ */${JSON.stringify(parsedConfig)}/* __M3DG_FIREBASE_END__ */`
+                );
+                s.textContent = code;
+            });
+
+            const fullHtml = '<!DOCTYPE html>\n' + clonedDoc.outerHTML;
+            const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+            const downloadUrl = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = downloadUrl;
+            a.download = 'index.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(downloadUrl);
+
+            showToast('¡Listo! Sube este nuevo index.html a GitHub para tener sincronización en vivo.', 'success');
+        };
+
+        window.showSharePublishModal = function() {
+            const existing = document.getElementById('share-guide-modal');
+            if (existing) existing.remove();
+
+            const modal = document.createElement('div');
+            modal.id = 'share-guide-modal';
+            modal.className = 'fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4';
+            modal.onclick = () => modal.remove();
+
+            modal.innerHTML = `
+                <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl relative animate-fade-up space-y-4" onclick="event.stopPropagation()">
+                    <button type="button" onclick="document.getElementById('share-guide-modal').remove()" class="absolute top-4 right-4 w-8 h-8 rounded-xl bg-slate-800 hover:bg-red-600 text-slate-300 hover:text-white flex items-center justify-center transition">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-xl bg-brand-cyan/15 border border-brand-cyan/40 flex items-center justify-center text-brand-cyan">
+                            <i data-lucide="globe" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-white">Cómo Compartir tu Catálogo</h3>
+                            <p class="text-xs text-slate-400">Obtén un enlace público que nunca dé Error 404</p>
+                        </div>
+                    </div>
+
+                    <div class="p-3.5 rounded-xl bg-amber-950/35 border border-amber-600/40 text-xs text-amber-200 leading-relaxed">
+                        <strong>¿Por qué salió Error 404?</strong> La dirección actual del navegador es una vista previa privada temporal y solo funciona en tu computadora.
+                    </div>
+
+                    <div class="space-y-3 text-xs text-slate-300">
+                        <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+                            <div class="font-bold text-brand-cyan text-sm">Opción 1: Actualizar tu página en GitHub Pages</div>
+                            <ol class="list-decimal list-inside space-y-1.5 text-slate-300">
+                                <li>Haz clic abajo en <strong>"1. Descargar Catálogo (index.html)"</strong>.</li>
+                                <li>Sube ese archivo a tu repositorio <a href="https://github.com/miguelangle16/M-3D-G" target="_blank" rel="noopener noreferrer" class="text-brand-cyan underline font-semibold">github.com/miguelangle16/M-3D-G</a> reemplazando el anterior.</li>
+                                <li>Comparte tu enlace público: <strong>https://miguelangle16.github.io/M-3D-G/</strong></li>
+                            </ol>
+                        </div>
+
+                        <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+                            <div class="font-bold text-emerald-400 text-sm">Opción 2: Enviar directo por WhatsApp</div>
+                            <p class="text-slate-400">Descarga el archivo <strong>index.html</strong> y envíalo como documento en el chat de WhatsApp de tu cliente; al tocarlo se abrirá completo en su navegador.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+                        <button type="button" onclick="downloadStandaloneCatalog()" class="flex-1 py-3 px-4 rounded-xl bg-brand-cyan hover:bg-sky-300 text-slate-950 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 shadow-lg shadow-brand-cyan/20">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            <span>1. Descargar Catálogo (index.html)</span>
+                        </button>
+                        <a href="https://github.com/miguelangle16/M-3D-G" target="_blank" rel="noopener noreferrer" class="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+                            <i data-lucide="external-link" class="w-4 h-4 text-brand-cyan"></i>
+                            <span>2. Abrir GitHub</span>
+                        </a>
+                    </div>
+                </div>
+            `;
+
+            document.body.appendChild(modal);
+            lucide.createIcons();
+        };
+
+        // -----------------------------------------------------------------
+        // 8. PANEL DE ADMINISTRADOR DINÁMICO (SOLO SE CREA SI EL DUEÑO INICIA SESIÓN)
+        // -----------------------------------------------------------------
+        function unmountAdminPanel() {
+            const mount = document.getElementById('admin-panel-mount');
+            if (mount) mount.innerHTML = '';
+        }
+
+        function mountAndOpenAdminPanel() {
+            if (!isOwnerVerified || !ownerRecord) {
+                unmountAdminPanel();
+                return;
+            }
+
+            const mount = document.getElementById('admin-panel-mount');
+            mount.innerHTML = `
+                <div id="admin-workspace-modal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-2 sm:p-4" onclick="closeAdminWorkspace()">
+                    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-5xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl animate-fade-up" onclick="event.stopPropagation()">
+                        
+                        <!-- Cabecera del Panel -->
+                        <div class="px-5 py-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-10 h-10 rounded-xl bg-brand-cyan/15 border border-brand-cyan/40 flex items-center justify-center text-brand-cyan shrink-0">
+                                    <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <h2 class="font-display font-bold text-base sm:text-lg text-white truncate">Panel de Administración • M 3D G</h2>
+                                    <p class="text-[11px] text-emerald-400 truncate">Sesión verificada: ${escapeHTML(ownerRecord.email)}</p>
+                                </div>
+                            </div>
+                            <button type="button" onclick="closeAdminWorkspace()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-red-600 text-slate-300 hover:text-white flex items-center justify-center transition shrink-0">
+                                <i data-lucide="x" class="w-5 h-5"></i>
+                            </button>
+                        </div>
+
+                        <!-- Pestañas de Navegación -->
+                        <div class="grid grid-cols-3 bg-slate-950/70 border-b border-slate-800 px-2 pt-2 gap-1">
+                            <button type="button" id="admin-tab-btn-products" onclick="switchAdminTab('products')" class="py-3 px-2 rounded-t-xl text-xs sm:text-sm font-bold border-b-2 border-brand-cyan text-brand-cyan bg-slate-900 flex items-center justify-center gap-2 transition">
+                                <i data-lucide="package" class="w-4 h-4"></i>
+                                <span>1. Productos</span>
+                            </button>
+                            <button type="button" id="admin-tab-btn-categories" onclick="switchAdminTab('categories')" class="py-3 px-2 rounded-t-xl text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-white flex items-center justify-center gap-2 transition">
+                                <i data-lucide="folder-tree" class="w-4 h-4"></i>
+                                <span>2. Categorías y Subcategorías</span>
+                            </button>
+                            <button type="button" id="admin-tab-btn-settings" onclick="switchAdminTab('settings')" class="py-3 px-2 rounded-t-xl text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-white flex items-center justify-center gap-2 transition">
+                                <i data-lucide="settings" class="w-4 h-4"></i>
+                                <span>3. Compartir y Ajustes</span>
+                            </button>
+                        </div>
+
+                        <!-- Contenido Desplazable de Pestañas -->
+                        <div class="p-4 sm:p-6 overflow-y-auto flex-1 space-y-6">
+                            
+                            <!-- PESTAÑA 1: PRODUCTOS -->
+                            <div id="admin-panel-products" class="space-y-6">
+                                <form id="admin-product-form" onsubmit="saveAdminProduct(event)" class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 sm:p-5 space-y-4">
+                                    <div class="flex items-center justify-between">
+                                        <h3 id="admin-prod-form-title" class="text-sm font-bold text-brand-cyan">+ Agregar Nueva Pieza 3D</h3>
+                                        <button type="button" id="admin-cancel-edit-btn" onclick="resetAdminProductForm()" class="hidden text-xs text-slate-400 hover:text-white underline">
+                                            Cancelar edición
+                                        </button>
+                                    </div>
+                                    <input type="hidden" id="edit-prod-id">
+
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                                        <div>
+                                            <label class="block text-xs text-slate-400 mb-1">Nombre del Modelo *</label>
+                                            <input type="text" id="form-prod-name" required placeholder="Ej. Llavero Dragón Cristal" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:border-brand-cyan outline-none">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs text-slate-400 mb-1">Categoría Principal *</label>
+                                            <select id="form-prod-category" onchange="onFormCategoryChange()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:border-brand-cyan outline-none"></select>
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs text-slate-400 mb-1">Subcategoría *</label>
+                                            <select id="form-prod-subcategory" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:border-brand-cyan outline-none"></select>
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs text-slate-400 mb-1">Precio (MXN) *</label>
+                                            <input type="number" id="form-prod-price" required min="1" step="any" placeholder="150" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:border-brand-cyan outline-none">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs text-slate-400 mb-1">Material</label>
+                                            <input type="text" id="form-prod-material" placeholder="PLA+ / PLA Silk / PETG" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:border-brand-cyan outline-none">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs text-slate-400 mb-1">Medidas / Especificaciones</label>
+                                            <input type="text" id="form-prod-specs" placeholder="12 cm • Articulado" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:border-brand-cyan outline-none">
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-xs text-slate-400 mb-1">Descripción de la pieza</label>
+                                        <textarea id="form-prod-desc" rows="2" placeholder="Detalles de acabado, colores disponibles o uso..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:border-brand-cyan outline-none"></textarea>
+                                    </div>
+
+                                    <!-- Imagen: Pegar URL o Subir Archivo -->
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 items-start">
+                                        <div>
+                                            <label class="block text-xs text-slate-400 mb-1">Pegar URL de Imagen (opcional)</label>
+                                            <input type="url" id="form-prod-image-url" oninput="onImageUrlInput(this.value)" placeholder="https://ejemplo.com/foto-pieza.jpg" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:border-brand-cyan outline-none">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs text-slate-400 mb-1">O subir foto desde tu dispositivo</label>
+                                            <input type="file" id="form-prod-file" accept="image/*" onchange="processProductImageUpload(event)" class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:bg-slate-800 file:text-brand-cyan hover:file:bg-slate-700 cursor-pointer">
+                                        </div>
+                                    </div>
+
+                                    <div id="image-preview-container" class="hidden flex items-center gap-3 bg-slate-900 p-2.5 rounded-xl border border-slate-800 w-fit">
+                                        <img id="image-preview-thumb" src="" alt="Vista previa" class="w-16 h-16 object-cover rounded-lg">
+                                        <button type="button" onclick="clearPendingImage()" class="text-xs text-red-400 hover:underline px-2">Quitar foto</button>
+                                    </div>
+
+                                    <button type="submit" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-brand-cyan hover:bg-sky-300 text-slate-950 font-bold text-sm transition shadow-lg shadow-brand-cyan/20">
+                                        <span id="admin-save-prod-label">Guardar Pieza en Catálogo</span>
+                                    </button>
+                                </form>
+
+                                <!-- Lista de Piezas Existentes -->
+                                <div class="space-y-2.5">
+                                    <div class="flex items-center justify-between">
+                                        <h3 class="text-sm font-bold text-white">Piezas Publicadas (<span id="admin-total-prods">0</span>)</h3>
+                                    </div>
+                                    <div id="admin-products-list" class="bg-slate-950/70 border border-slate-800 rounded-xl divide-y divide-slate-800/80 max-h-80 overflow-y-auto"></div>
+                                </div>
+                            </div>
+
+                            <!-- PESTAÑA 2: CATEGORÍAS Y SUBCATEGORÍAS -->
+                            <div id="admin-panel-categories" class="hidden space-y-6">
+                                <form onsubmit="createNewCategory(event)" class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 sm:p-5 space-y-3">
+                                    <h3 class="text-sm font-bold text-brand-cyan">+ Crear Nueva Categoría Principal</h3>
+                                    <div class="flex flex-col sm:flex-row gap-3">
+                                        <input type="text" id="new-category-emoji" maxlength="4" value="📦" placeholder="Emoji" class="w-full sm:w-20 text-center bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-base text-white focus:border-brand-cyan outline-none">
+                                        <input type="text" id="new-category-name" required placeholder="Nombre de categoría (ej. 5. Macetas 3D)" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:border-brand-cyan outline-none">
+                                        <button type="submit" class="px-5 py-2 rounded-xl bg-brand-cyan hover:bg-sky-300 text-slate-950 font-bold text-xs sm:text-sm transition">
+                                            Crear Categoría
+                                        </button>
+                                    </div>
+                                </form>
+
+                                <div id="admin-categories-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                            </div>
+
+                            <!-- PESTAÑA 3: CONFIGURACIÓN Y COMPARTIR -->
+                            <div id="admin-panel-settings" class="hidden space-y-5">
+                                <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-5 space-y-3">
+                                    <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                                        <i data-lucide="globe" class="w-4 h-4 text-brand-cyan"></i>
+                                        <span>Opción 1: Descargar Archivo Actualizado para GitHub Pages</span>
+                                    </h3>
+                                    <p class="text-xs text-slate-400 leading-relaxed">
+                                        Cada vez que agregues fotos o productos nuevos aquí, descarga tu archivo <strong class="text-white">index.html</strong> (ya lleva incrustadas todas tus fotos, categorías y el bloqueo de tu correo de propietario) y súbelo reemplazando el anterior en tu repositorio <strong class="text-brand-cyan">M-3D-G</strong> en GitHub.
+                                    </p>
+                                    <div class="flex flex-wrap gap-2.5 pt-1">
+                                        <button type="button" onclick="downloadStandaloneCatalog()" class="px-4 py-2.5 rounded-xl bg-brand-cyan hover:bg-sky-300 text-slate-950 font-bold text-xs transition flex items-center gap-2">
+                                            <i data-lucide="download" class="w-4 h-4"></i>
+                                            <span>Descargar index.html con mis cambios</span>
+                                        </button>
+                                        <a href="https://github.com/miguelangle16/M-3D-G" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-semibold text-xs transition flex items-center gap-2">
+                                            <i data-lucide="external-link" class="w-4 h-4 text-brand-cyan"></i>
+                                            <span>Abrir mi Repositorio en GitHub</span>
+                                        </a>
+                                    </div>
+                                </div>
+
+                                <div class="bg-slate-950/70 border border-brand-cyan/30 rounded-xl p-5 space-y-3">
+                                    <h3 class="text-sm font-bold text-brand-cyan flex items-center gap-2">
+                                        <i data-lucide="cloud" class="w-4 h-4"></i>
+                                        <span>Opción 2 (Opcional): Sincronización en Vivo entre Dispositivos</span>
+                                    </h3>
+                                    <p class="text-xs text-slate-400 leading-relaxed">
+                                        Si deseas editar desde tu celular sin volver a subir el archivo a GitHub cada vez: crea un proyecto gratis en <a href="https://console.firebase.google.com/" target="_blank" rel="noopener noreferrer" class="text-brand-cyan underline">console.firebase.google.com</a>, activa <strong>Authentication (Anónimo)</strong> y <strong>Firestore Database</strong>, pega aquí tu <code class="text-slate-200">firebaseConfig</code> y descarga tu <strong class="text-white">index.html</strong> conectado a tu propia nube:
+                                    </p>
+                                    <textarea id="custom-firebase-json" rows="3" placeholder='Pega aquí tu firebaseConfig (ej. { apiKey: "...", authDomain: "...", projectId: "..." })' class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white focus:border-brand-cyan outline-none"></textarea>
+                                    <button type="button" onclick="applyCloudConfigAndDownload()" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs transition flex items-center gap-2">
+                                        <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+                                        <span>Enlazar Nube y Descargar index.html</span>
+                                    </button>
+                                </div>
+
+                                <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-5 space-y-3">
+                                    <h3 class="text-sm font-bold text-white">Número de WhatsApp para Pedidos</h3>
+                                    <p class="text-xs text-slate-400">Incluye código de país sin signo + (ejemplo México: 525512345678).</p>
+                                    <div class="flex flex-col sm:flex-row gap-2">
+                                        <input type="text" id="admin-wa-number" value="${escapeHTML(whatsappNumber)}" placeholder="525512345678" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:border-brand-cyan outline-none">
+                                        <button type="button" onclick="saveAdminWhatsApp()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition">
+                                            Guardar Número
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="bg-red-950/25 border border-red-900/50 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                    <div>
+                                        <h3 class="text-sm font-bold text-red-300">Cerrar Sesión de Propietario</h3>
+                                        <p class="text-xs text-slate-400">Bloquea el panel de administración y vuelve a la vista pública de cliente.</p>
+                                    </div>
+                                    <button type="button" onclick="logoutOwnerSession()" class="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs transition flex items-center justify-center gap-2">
+                                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                                        <span>Cerrar Sesión</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            refreshAdminModalData();
+            lucide.createIcons();
+        }
+
+        window.closeAdminWorkspace = function() {
+            unmountAdminPanel();
+        };
+
+        window.switchAdminTab = function(tab) {
+            ['products', 'categories', 'settings'].forEach(t => {
+                const panel = document.getElementById(`admin-panel-${t}`);
+                const btn = document.getElementById(`admin-tab-btn-${t}`);
+                if (!panel || !btn) return;
+                if (t === tab) {
+                    panel.classList.remove('hidden');
+                    btn.className = 'py-3 px-2 rounded-t-xl text-xs sm:text-sm font-bold border-b-2 border-brand-cyan text-brand-cyan bg-slate-900 flex items-center justify-center gap-2 transition';
+                } else {
+                    panel.classList.add('hidden');
+                    btn.className = 'py-3 px-2 rounded-t-xl text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-white flex items-center justify-center gap-2 transition';
+                }
+            });
+            lucide.createIcons();
+        };
+
+        function refreshAdminModalData() {
+            populateProductCategoryOptions();
+            renderAdminProductsList();
+            renderAdminCategoriesList();
+        }
+
+        function populateProductCategoryOptions() {
+            const catSelect = document.getElementById('form-prod-category');
+            if (!catSelect) return;
+            const prev = catSelect.value;
+            catSelect.innerHTML = '';
+            categories.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c.id;
+                opt.textContent = `${c.emoji || ''} ${c.name}`;
+                catSelect.appendChild(opt);
+            });
+            if (prev && categories.some(c => c.id === prev)) {
+                catSelect.value = prev;
+            }
+            onFormCategoryChange();
+        }
+
+        window.onFormCategoryChange = function() {
+            const catSelect = document.getElementById('form-prod-category');
+            const subSelect = document.getElementById('form-prod-subcategory');
+            if (!catSelect || !subSelect) return;
+            const catObj = categories.find(c => c.id === catSelect.value);
+            subSelect.innerHTML = '';
+            const subs = (catObj && Array.isArray(catObj.subcategories) && catObj.subcategories.length > 0)
+                ? catObj.subcategories
+                : [{ id: 'general', name: 'General' }];
+
+            subs.forEach(s => {
+                const opt = document.createElement('option');
+                opt.value = s.id;
+                opt.textContent = s.name;
+                subSelect.appendChild(opt);
+            });
+        };
+
+        // Compresión automática de imagen a base64 ligero (< 200KB)
+        window.onImageUrlInput = function(urlVal) {
+            const trimmed = (urlVal || '').trim();
+            const previewWrap = document.getElementById('image-preview-container');
+            const thumb = document.getElementById('image-preview-thumb');
+            if (trimmed) {
+                pendingImageBase64 = '';
+                const fileInput = document.getElementById('form-prod-file');
+                if (fileInput) fileInput.value = '';
+                if (previewWrap && thumb) {
+                    thumb.src = trimmed;
+                    previewWrap.classList.remove('hidden');
+                }
+            } else if (!pendingImageBase64 && previewWrap) {
+                previewWrap.classList.add('hidden');
+            }
+        };
+
+        window.processProductImageUpload = function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const urlInput = document.getElementById('form-prod-image-url');
+            if (urlInput) urlInput.value = '';
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const MAX_DIM = 800;
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > height && width > MAX_DIM) {
+                        height *= MAX_DIM / width;
+                        width = MAX_DIM;
+                    } else if (height > MAX_DIM) {
+                        width *= MAX_DIM / height;
+                        height = MAX_DIM;
+                    }
+
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    pendingImageBase64 = canvas.toDataURL('image/jpeg', 0.78);
+                    const previewWrap = document.getElementById('image-preview-container');
+                    const thumb = document.getElementById('image-preview-thumb');
+                    if (previewWrap && thumb) {
+                        thumb.src = pendingImageBase64;
+                        previewWrap.classList.remove('hidden');
+                    }
+                    showToast('Imagen optimizada y lista para publicar', 'success');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        };
+
+        window.clearPendingImage = function() {
+            pendingImageBase64 = '';
+            const fileInput = document.getElementById('form-prod-file');
+            const urlInput = document.getElementById('form-prod-image-url');
+            const previewWrap = document.getElementById('image-preview-container');
+            if (fileInput) fileInput.value = '';
+            if (urlInput) urlInput.value = '';
+            if (previewWrap) previewWrap.classList.add('hidden');
+        };
+
+        window.saveAdminProduct = async function(e) {
+            e.preventDefault();
+            if (!isOwnerVerified) return;
+
+            const editId = document.getElementById('edit-prod-id').value;
+            const name = document.getElementById('form-prod-name').value.trim();
+            const category = document.getElementById('form-prod-category').value;
+            const subcategory = document.getElementById('form-prod-subcategory').value;
+            const price = Number(document.getElementById('form-prod-price').value);
+            const material = document.getElementById('form-prod-material').value.trim() || 'PLA+';
+            const specs = document.getElementById('form-prod-specs').value.trim() || 'Bajo pedido';
+            const description = document.getElementById('form-prod-desc').value.trim();
+            const imageUrlInput = (document.getElementById('form-prod-image-url')?.value || '').trim();
+
+            const existing = editId ? products.find(p => p.id === editId) : null;
+            const finalImage = pendingImageBase64 || imageUrlInput || (existing ? existing.image : '');
+            const id = editId || ('prod-' + Date.now());
+
+            const productData = {
+                id,
+                name,
+                category,
+                subcategory,
+                price,
+                material,
+                specs,
+                description,
+                image: finalImage,
+                svgType: subcategory,
+                createdAt: existing ? existing.createdAt : Date.now()
+            };
+
+            try {
+                if (db) {
+                    await setDoc(getPublicDocRef('products', id), productData);
+                } else {
+                    if (existing) {
+                        products = products.map(p => p.id === id ? productData : p);
+                    } else {
+                        products.unshift(productData);
+                    }
+                    localCacheVersion = Date.now();
+                    saveLocalCache();
+                    renderAll();
+                    renderAdminProductsList();
+                }
+                resetAdminProductForm();
+                showToast(editId ? 'Pieza actualizada correctamente' : '¡Nueva pieza agregada al catálogo!', 'success');
+            } catch (err) {
+                showToast('Error al guardar la pieza', 'error');
+            }
+        };
+
+        window.editAdminProduct = function(prodId) {
+            const prod = products.find(p => p.id === prodId);
+            if (!prod) return;
+
+            document.getElementById('edit-prod-id').value = prod.id;
+            document.getElementById('form-prod-name').value = prod.name;
+            document.getElementById('form-prod-category').value = prod.category;
+            onFormCategoryChange();
+            document.getElementById('form-prod-subcategory').value = prod.subcategory;
+            document.getElementById('form-prod-price').value = prod.price;
+            document.getElementById('form-prod-material').value = prod.material || '';
+            document.getElementById('form-prod-specs').value = prod.specs || '';
+            document.getElementById('form-prod-desc').value = prod.description || '';
+
+            pendingImageBase64 = '';
+            const urlInput = document.getElementById('form-prod-image-url');
+            const previewWrap = document.getElementById('image-preview-container');
+            const thumb = document.getElementById('image-preview-thumb');
+            if (urlInput) {
+                urlInput.value = (prod.image && !prod.image.startsWith('data:')) ? prod.image : '';
+            }
+            if (prod.image) {
+                thumb.src = prod.image;
+                previewWrap.classList.remove('hidden');
+            } else {
+                previewWrap.classList.add('hidden');
+            }
+
+            document.getElementById('admin-prod-form-title').textContent = 'Editando Pieza: ' + prod.name;
+            document.getElementById('admin-save-prod-label').textContent = 'Actualizar Pieza';
+            document.getElementById('admin-cancel-edit-btn').classList.remove('hidden');
+        };
+
+        window.resetAdminProductForm = function() {
+            const form = document.getElementById('admin-product-form');
+            if (form) form.reset();
+            document.getElementById('edit-prod-id').value = '';
+            document.getElementById('admin-prod-form-title').textContent = '+ Agregar Nueva Pieza 3D';
+            document.getElementById('admin-save-prod-label').textContent = 'Guardar Pieza en Catálogo';
+            document.getElementById('admin-cancel-edit-btn').classList.add('hidden');
+            clearPendingImage();
+            onFormCategoryChange();
+        };
+
+        window.deleteAdminProduct = async function(prodId) {
+            if (!isOwnerVerified) return;
+            try {
+                if (db) {
+                    await deleteDoc(getPublicDocRef('products', prodId));
+                } else {
+                    products = products.filter(p => p.id !== prodId);
+                    localCacheVersion = Date.now();
+                    saveLocalCache();
+                    renderAll();
+                    renderAdminProductsList();
+                }
+                showToast('Pieza eliminada del catálogo', 'info');
+            } catch (e) {
+                showToast('Error al eliminar pieza', 'error');
+            }
+        };
+
+        function renderAdminProductsList() {
+            const listEl = document.getElementById('admin-products-list');
+            const countEl = document.getElementById('admin-total-prods');
+            if (!listEl) return;
+            if (countEl) countEl.textContent = products.length;
+
+            listEl.innerHTML = '';
+            products.forEach(p => {
+                const row = document.createElement('div');
+                row.className = 'p-3.5 flex items-center justify-between gap-3 hover:bg-slate-900/60 transition';
+                row.innerHTML = `
+                    <div class="min-w-0 flex-1">
+                        <div class="font-bold text-xs sm:text-sm text-white truncate">${escapeHTML(p.name)}</div>
+                        <div class="text-[11px] text-slate-400">
+                            ${escapeHTML(getCategoryLabel(p.category))} › ${escapeHTML(getSubcategoryLabel(p.category, p.subcategory))} • <strong class="text-brand-cyan">$${p.price} MXN</strong>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button type="button" onclick="editAdminProduct('${p.id}')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-brand-blue text-slate-200 hover:text-white text-xs font-semibold transition">
+                            Editar
+                        </button>
+                        <button type="button" onclick="deleteAdminProduct('${p.id}')" class="px-3 py-1.5 rounded-lg bg-red-950/70 hover:bg-red-600 text-red-300 hover:text-white text-xs font-semibold transition">
+                            Eliminar
+                        </button>
+                    </div>
+                `;
+                listEl.appendChild(row);
+            });
+        }
+
+        // --- Gestión de Categorías y Subcategorías ---
+        window.createNewCategory = async function(e) {
+            e.preventDefault();
+            if (!isOwnerVerified) return;
+
+            const nameInput = document.getElementById('new-category-name');
+            const emojiInput = document.getElementById('new-category-emoji');
+            const name = nameInput.value.trim();
+            const emoji = (emojiInput.value || '📦').trim();
+            if (!name) return;
+
+            const id = slugifyText(name) + '-' + Date.now().toString().slice(-4);
+            const newCat = {
+                id,
+                name,
+                emoji,
+                order: categories.length + 1,
+                subcategories: [{ id: 'general', name: 'General' }]
+            };
+
+            try {
+                if (db) {
+                    await setDoc(getPublicDocRef('categories', id), newCat);
+                } else {
+                    categories.push(newCat);
+                    localCacheVersion = Date.now();
+                    saveLocalCache();
+                    renderAll();
+                    refreshAdminModalData();
+                }
+                nameInput.value = '';
+                showToast(`Categoría "${name}" creada`, 'success');
+            } catch (err) {
+                showToast('Error al crear categoría', 'error');
+            }
+        };
+
+        window.deleteExistingCategory = async function(catId) {
+            if (!isOwnerVerified) return;
+            if (categories.length <= 1) {
+                showToast('Debe quedar al menos una categoría activa', 'error');
+                return;
+            }
+            try {
+                if (db) {
+                    await deleteDoc(getPublicDocRef('categories', catId));
+                } else {
+                    categories = categories.filter(c => c.id !== catId);
+                    localCacheVersion = Date.now();
+                    saveLocalCache();
+                    renderAll();
+                    refreshAdminModalData();
+                }
+                if (selectedCategory === catId) {
+                    selectedCategory = 'all';
+                    selectedSubcategory = 'all';
+                }
+                showToast('Categoría eliminada', 'info');
+            } catch (e) {
+                showToast('Error eliminando categoría', 'error');
+            }
+        };
+
+        window.addSubcategoryToCat = async function(e, catId) {
+            e.preventDefault();
+            if (!isOwnerVerified) return;
+
+            const input = document.getElementById(`sub-input-${catId}`);
+            const subName = input.value.trim();
+            if (!subName) return;
+
+            const catObj = categories.find(c => c.id === catId);
+            if (!catObj) return;
+
+            const subId = slugifyText(subName) + '-' + Date.now().toString().slice(-3);
+            const updatedSubs = [...(catObj.subcategories || []), { id: subId, name: subName }];
+
+            try {
+                if (db) {
+                    await updateDoc(getPublicDocRef('categories', catId), { subcategories: updatedSubs });
+                } else {
+                    catObj.subcategories = updatedSubs;
+                    localCacheVersion = Date.now();
+                    saveLocalCache();
+                    renderAll();
+                    refreshAdminModalData();
+                }
+                input.value = '';
+                showToast(`Subcategoría "${subName}" agregada`, 'success');
+            } catch (err) {
+                showToast('Error agregando subcategoría', 'error');
+            }
+        };
+
+        window.removeSubcategoryFromCat = async function(catId, subId) {
+            if (!isOwnerVerified) return;
+            const catObj = categories.find(c => c.id === catId);
+            if (!catObj) return;
+
+            const updatedSubs = (catObj.subcategories || []).filter(s => s.id !== subId);
+            try {
+                if (db) {
+                    await updateDoc(getPublicDocRef('categories', catId), { subcategories: updatedSubs });
+                } else {
+                    catObj.subcategories = updatedSubs;
+                    localCacheVersion = Date.now();
+                    saveLocalCache();
+                    renderAll();
+                    refreshAdminModalData();
+                }
+                if (selectedSubcategory === subId) selectedSubcategory = 'all';
+                showToast('Subcategoría eliminada', 'info');
+            } catch (err) {
+                showToast('Error eliminando subcategoría', 'error');
+            }
+        };
+
+        function renderAdminCategoriesList() {
+            const grid = document.getElementById('admin-categories-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            categories.forEach(cat => {
+                const subsHtml = (cat.subcategories || []).map(sub => `
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200">
+                        <span>${escapeHTML(sub.name)}</span>
+                        <button type="button" onclick="removeSubcategoryFromCat('${cat.id}', '${sub.id}')" class="text-slate-400 hover:text-red-400 font-bold" title="Eliminar subcategoría">×</button>
+                    </span>
+                `).join('');
+
+                const card = document.createElement('div');
+                card.className = 'bg-slate-950/70 border border-slate-800 rounded-xl p-4 flex flex-col justify-between space-y-3';
+                card.innerHTML = `
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                            <div class="font-bold text-sm text-white flex items-center gap-2">
+                                <span>${escapeHTML(cat.emoji || '📦')}</span>
+                                <span>${escapeHTML(cat.name)}</span>
+                            </div>
+                            <button type="button" onclick="deleteExistingCategory('${cat.id}')" class="text-xs text-red-400 hover:underline">
+                                Eliminar
+                            </button>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5">
+                            ${subsHtml || '<span class="text-xs text-slate-500">Sin subcategorías</span>'}
+                        </div>
+                    </div>
+
+                    <form onsubmit="addSubcategoryToCat(event, '${cat.id}')" class="flex gap-2 pt-2 border-t border-slate-800/70">
+                        <input type="text" id="sub-input-${cat.id}" required placeholder="Nueva subcategoría..." class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white focus:border-brand-cyan outline-none">
+                        <button type="submit" class="px-3 py-1.5 rounded-xl bg-brand-cyan hover:bg-sky-300 text-slate-950 font-bold text-xs transition">
+                            + Agregar
+                        </button>
+                    </form>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        window.saveAdminWhatsApp = async function() {
+            if (!isOwnerVerified) return;
+            const input = document.getElementById('admin-wa-number');
+            const val = input.value.trim();
+            if (!val) {
+                showToast('Ingresa un número válido', 'error');
+                return;
+            }
+            whatsappNumber = val;
+            localCacheVersion = Date.now();
+            saveLocalCache();
+            if (ownerRecord) {
+                ownerRecord.whatsappNumber = val;
+                saveLocalOwnerBackup(ownerRecord);
+            }
+            try {
+                if (db && firebaseUser) {
+                    await setDoc(getPublicDocRef('m3dg_meta', 'owner'), { whatsappNumber: val }, { merge: true });
+                }
+                showToast('Número de WhatsApp actualizado', 'success');
+            } catch (e) {
+                showToast('Guardado localmente (sin conexión a la nube)', 'info');
+            }
+        };
+
+        // -----------------------------------------------------------------
+        // 9. UTILIDADES AUXILIARES
+        // -----------------------------------------------------------------
+        function getCategoryLabel(catId) {
+            const found = categories.find(c => c.id === catId);
+            return found ? found.name : catId;
+        }
+
+        function getSubcategoryLabel(catId, subId) {
+            const foundCat = categories.find(c => c.id === catId);
+            if (!foundCat || !Array.isArray(foundCat.subcategories)) return subId;
+            const foundSub = foundCat.subcategories.find(s => s.id === subId);
+            return foundSub ? foundSub.name : subId;
+        }
+
+        function slugifyText(str) {
+            return str
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/(^-|-$)/g, '') || 'item';
+        }
+
+        function escapeHTML(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function copyTextToClipboard(text, successMsg) {
+            const tempInput = document.createElement('textarea');
+            tempInput.value = text;
+            tempInput.style.position = 'fixed';
+            tempInput.style.opacity = '0';
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg, 'success');
+            } catch (err) {
+                showToast('No se pudo copiar automáticamente', 'error');
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        window.showToast = function(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const styles = {
+                success: 'bg-emerald-950/95 border-emerald-500/60 text-emerald-100',
+                error: 'bg-red-950/95 border-red-500/60 text-red-100',
+                info: 'bg-slate-900/95 border-brand-cyan/60 text-slate-100'
+            };
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs font-semibold flex items-center justify-between gap-3 animate-fade-up ${styles[type] || styles.info}`;
+            toast.innerHTML = `<span>${escapeHTML(message)}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.25s ease';
+                setTimeout(() => toast.remove(), 250);
+            }, 3400);
+        };
+    </script>
+</body>
+</html>
